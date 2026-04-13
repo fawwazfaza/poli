@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendaftaran Poliklinik Online</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header dengan Admin Link -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-hospital"></i>
+                <h1>RSUD Sehat Selalu</h1>
+            </div>
+            <div class="header-actions">
+                <a href="admin.html" class="admin-link" title="Admin Panel">
+                    <i class="fas fa-user-shield"></i> Admin
+                </a>
+                <div class="header-info">
+                    <span><i class="fas fa-clock"></i> Buka 24 Jam</span>
+                    <span><i class="fas fa-phone"></i> 0812-3456-7890</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- WhatsApp Button -->
+        <a href="#" id="whatsappBtn" class="whatsapp-float">
+            <i class="fab fa-whatsapp"></i>
+            <span>WhatsApp</span>
+        </a>
+
+        <!-- Main Content (sama seperti sebelumnya + tambahan) -->
+        <main class="main-content">
+            <!-- Statistik Hari Ini -->
+            <div class="stats-card">
+                <div class="stat-item">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <h3 id="todayCount">0</h3>
+                        <span>Pasien Hari Ini</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-list-ol"></i>
+                    <div>
+                        <h3 id="nextQueue">A001</h3>
+                        <span>Antrian Berikutnya</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Pendaftaran (sama seperti sebelumnya) -->
+            <div class="form-container" id="formContainer">
+                <!-- ... sama seperti index.html sebelumnya ... -->
+                <form id="registrationForm" class="registration-form">
+                    <!-- Form fields sama -->
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Nama Lengkap *</label>
+                        <input type="text" id="nama" required>
+                    </div>
+                    <!-- ... semua field sama ... -->
+                    
+                    <!-- Tombol WhatsApp tambahan -->
+                    <div style="text-align: center; margin-top: 20px;">
+                        <small>📱 Akan dikirim notifikasi WhatsApp otomatis</small>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Queue Display -->
+            <div class="queue-container" id="queueContainer" style="display: none;">
+                <div class="queue-header">
+                    <h2><i class="fas fa-list"></i> Antrian Aktif Hari Ini</h2>
+                </div>
+                <div id="queueList"></div>
+            </div>
+        </main>
+
+        <!-- Success Modal (sama + WhatsApp info) -->
+        <div id="successModal" class="modal">
+            <div class="modal-content">
+                <i class="fas fa-check-circle success-icon"></i>
+                <h3>Pendaftaran Berhasil!</h3>
+                <div id="modalInfo"></div>
+                <div id="whatsappInfo" style="background: #25D366; color: white; padding: 15px; border-radius: 10px; margin: 15px 0;">
+                    <i class="fab fa-whatsapp"></i> Notifikasi WhatsApp terkirim!
+                </div>
+                <button id="printBtn" class="btn-print">📄 Cetak Bukti</button>
+                <button id="closeModal" class="btn-close">✕ Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="whatsapp.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Pendaftaran Poliklinik</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="admin-body">
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-user-shield"></i>
+                <h3>Admin Panel</h3>
+            </div>
+            <nav class="admin-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-tab="patients">
+                    <i class="fas fa-users"></i> Pasien
+                </a>
+                <a href="#" class="nav-item" data-tab="poli">
+                    <i class="fas fa-stethoscope"></i> Poliklinik
+                </a>
+                <a href="#" class="nav-item" data-tab="export">
+                    <i class="fas fa-download"></i> Export Data
+                </a>
+            </nav>
+            <a href="index.html" class="nav-item logout">
+                <i class="fas fa-sign-out-alt"></i> Kembali ke Pendaftaran
+            </a>
+        </aside>
+
+        <!-- Main Admin Content -->
+        <main class="admin-main">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="admin-tab active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <h3 id="totalPatients">0</h3>
+                        <span>Total Pasien</span>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-calendar-day"></i>
+                        <h3 id="todayPatients">0</h3>
+                        <span>Hari Ini</span>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-list-ol"></i>
+                        <h3 id="nextQueueAdmin">-</h3>
+                        <span>Antrian Berikutnya</span>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3 id="avgWait">0</h3>
+                        <span>Rata-rata Tunggu</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="patientsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Patients Tab -->
+            <div id="patients" class="admin-tab">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Daftar Pasien</h3>
+                        <input type="text" id="searchPatient" placeholder="🔍 Cari pasien...">
+                    </div>
+                    <table id="patientsTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Antrian</th>
+                                <th>Nama</th>
+                                <th>Poli</th>
+                                <th>Tanggal</th>
+                                <th>Jam</th>
+                                <th>Telepon</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Poliklinik Tab -->
+            <div id="poli" class="admin-tab">
+                <h3>Statistik Poliklinik</h3>
+                <div id="poliStats" class="poli-stats"></div>
+            </div>
+
+            <!-- Export Tab -->
+            <div id="export" class="admin-tab">
+                <h3>Export Data</h3>
+                <div class="export-buttons">
+                    <button id="exportExcel" class="btn-export">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </button>
+                    <button id="exportPDF" class="btn-export">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                    <button id="clearData" class="btn-danger">
+                        <i class="fas fa-trash"></i> Hapus Semua Data
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="admin-script.js"></script>
+</body>
+</html>
+class WhatsAppNotifier {
+    constructor() {
+        this.apiKey = 'YOUR_WA_API_KEY'; // Ganti dengan API WhatsApp Anda
+        this.phoneNumber = '081234567890'; // Nomor admin
+    }
+
+    async sendNotification(patientData) {
+        const message = `
+🎉 *PENDAFTARAN BARU*
+
+📋 *No. Antrian:* ${patientData.nomorAntrian}
+👤 *Nama:* ${patientData.nama}
+🏥 *Poliklinik:* ${patientData.poli}
+📅 *Tanggal:* ${patientData.tanggalKunjungan}
+🕒 *Jam:* ${patientData.jamKunjungan}
+📞 *Telepon:* ${patientData.telepon}
+
+*Keluhan:* ${patientData.keluhan}
+
+Terima kasih telah mendaftar di RSUD Sehat Selalu! 🙏
+        `.trim();
+
+        // WhatsApp Web API (gratis)
+        const whatsappURL = `https://wa.me/${this.phoneNumber}?text=${encodeURIComponent(message)}`;
+        window.open(whatsappURL, '_blank');
+
+        // Simulasi kirim ke API (untuk production)
+        console.log('WhatsApp Notification Sent:', patientData);
+        
+        // Real API integration (uncomment untuk production)
+        /*
+        try {
+            await fetch('https://api.whatsapp.com/send', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${this.apiKey}` },
+                body: JSON.stringify({ message, phone: patientData.telepon })
+            });
+        } catch (error) {
+            console.error('WhatsApp Error:', error);
+        }
+        */
+    }
+}
+
+// Global instance
+window.WhatsAppNotifier = new WhatsAppNotifier();
+class AdminPanel {
+    constructor() {
+        this.patients = JSON.parse(localStorage.getItem('patients')) || [];
+        this.init();
+    }
+
+    init() {
+        this.setupNavigation();
+        this.loadDashboard();
+        this.loadPatientsTable();
+        this.setupSearch();
+        this.setupExports();
+        this.setupChart();
+    }
+
+    setupNavigation() {
+        document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.switchTab(item.dataset.tab);
+            });
+        });
+    }
+
+    switchTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.admin-tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        
+        // Show selected tab
+        document.getElementById(tabName).classList.add('active');
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+    }
+
+    loadDashboard() {
+        const today = new Date().toISOString().split('T')[0];
+        const todayPatients = this.patients.filter(p => p.tanggalKunjungan === today);
+        
+        document.getElementById('totalPatients').textContent = this.patients.length;
+        document.getElementById('todayPatients').textContent = todayPatients.length;
+        document.getElementById('nextQueueAdmin').textContent = todayPatients.length > 0 ? 
+            `A${String(todayPatients.length + 1).padStart(3, '0')}` : 'A001';
+    }
+
+    loadPatientsTable() {
+        const tbody = document.querySelector('#patientsTable tbody');
+        tbody.innerHTML = this.patients.map((patient, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td><strong>${patient.nomorAntrian}</strong></td>
+                <td>${patient.nama}</td>
+                <td><span class="poli-badge">${patient.poli}</span></td>
+                <td>${patient.tanggalKunjungan}</td>
+                <td>${patient.jamKunjungan}</td>
+                <td>${patient.telepon}</td>
+                <td>
+                    <span class="status pending">Menunggu</span>
+                </td>
+                <td>
+                    <button class="btn-small btn-success" onclick="admin.callPatient('${patient.telepon}')">
+                        <i class="fas fa-phone"></i>
+                    </button>
+                    <button class="btn-small btn-whatsapp" onclick="admin.sendWhatsApp('${patient.id}')">
+                        <i class="fab fa-whatsapp"></i>
+                    </button>
+                    <button class="btn-small btn-danger" onclick="admin.deletePatient('${patient.id}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    setupSearch() {
+        document.getElementById('searchPatient').addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#patientsTable tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(search) ? '' : 'none';
+            });
+        });
+    }
+
+    setupExports() {
+        document.getElementById('exportExcel').addEventListener('click', () => this.exportExcel());
+        document.getElementById('exportPDF').addEventListener('click', () => this.exportPDF());
+        document.getElementById('clearData').addEventListener('click', () => this.clearData());
+    }
+
+    exportExcel() {
+        const data = this.patients.map(p => ({
+            'No Antrian': p.nomorAntrian,
+            'Nama': p.nama,
+            'Poliklinik': p.poli,
+            'Tanggal': p.tanggalKunjungan,
+            'Jam': p.jamKunjungan,
+            'Telepon': p.telepon
+        }));
+        
+        const csv = 'data:text/csv;charset=utf-8,' + 
+            ['No Antrian,Nama,Poliklinik,Tanggal,Jam,Telepon']
+                .concat(data.map(row => Object.values(row).join(',')))
+                .join('\n');
+        
+        const link = document.createElement('a');
+        link.href = encodeURI(csv);
+        link.download = `pasien_${new Date().toISOString().split('T')[0]}.csv`;
+        link.click();
+    }
+
+    exportPDF() {
+        // Simple PDF export using window.print()
+        window.print();
+    }
+
+    clearData() {
+        if (confirm('Hapus semua data pasien?')) {
+            localStorage.removeItem('patients');
+            location.reload();
+        }
+    }
+
+    callPatient(phone) {
+        window.open(`tel:${phone}`);
+    }
+
+    sendWhatsApp(id) {
+        const patient = this.patients.find(p => p.id == id);
+        if (patient) {
+            const message = `Halo ${patient.nama}, silakan datang ke ${patient.poli} jam ${patient.jamKunjungan}`;
+            window.open(`https://wa.me/${patient.telepon}?text=${encodeURIComponent(message)}`);
+        }
+    }
+
+    deletePatient(id) {
+        if (confirm('Hapus pasien ini?')) {
+            this.patients = this.patients.filter(p => p.id != id);
+            localStorage.setItem('patients', JSON.stringify(this.patients));
+            this.loadPatientsTable();
+            this.loadDashboard();
+        }
+    }
+
+    setupChart() {
+        const ctx = document.getElementById('patientsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Poli Umum', 'KIA', 'Gigi', 'Lainnya'],
+                datasets: [{
+                    data: [12, 8, 5, 3],
+                    backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#f5576c']
+                }]
+            }
+        });
+    }
+}
+
+// Global admin instance
+const admin = new AdminPanel();
+/* Admin Styles */
+.admin-body {
+    background: #f5f6fa;
+}
+
+.admin-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: 280px;
+    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px 0;
+}
+
+.sidebar-header {
+    text-align: center;
+    padding: 0 30px 30px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header i {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.admin-nav .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 30px;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.admin-nav .nav-item:hover,
+.admin-nav .nav-item.active {
+    background: rgba(255,255,255,0.1
+    
